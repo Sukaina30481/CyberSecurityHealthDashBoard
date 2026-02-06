@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Security Health Dashboard</title>
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #020617, #000);
+    color: #e5e7eb;
+}
+header {
+    text-align: center;
+    padding: 25px;
+}
+header h1 {
+    color: #38bdf8;
+    margin-bottom: 5px;
+}
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    background: #0f172a;
+    padding: 10px;
+}
+nav button {
+    background: none;
+    border: none;
+    color: #e5e7eb;
+    font-weight: bold;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+nav button.active, nav button:hover {
+    background: #38bdf8;
+    color: #000;
+}
+section {
+    max-width: 900px;
+    margin: 25px auto;
+    background: #020617;
+    padding: 25px;
+    border-radius: 16px;
+    display: none;
+}
+section.active { display: block; }
+
+.card {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    margin-top: 10px;
+    border-radius: 6px;
+    border: none;
+}
+textarea { resize: none; }
+
+button.action {
+    margin-top: 15px;
+    padding: 12px 22px;
+    background: #38bdf8;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 6px;
+}
+button.action:hover { background: #22d3ee; }
+
+.safe { color: #22c55e; }
+.warning { color: #f59e0b; }
+.danger { color: #ef4444; }
+
+meter {
+    width: 100%;
+    height: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🛡 Cyber Security Health Dashboard</h1>
+    <p>Check Your Digital Safety Like a Health Report</p>
+</header>
+
+<nav>
+    <button class="tab active" data-tab="home">Home</button>
+    <button class="tab" data-tab="fake">Fake Website Detector</button>
+    <button class="tab" data-tab="hygiene">Cyber Hygiene Score</button>
+    <button class="tab" data-tab="social">Oversharing Analyzer</button>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+    <h2>🏠 Welcome</h2>
+    <div class="card">🌐 Detect phishing & fake websites</div>
+    <div class="card">💻 Measure your cyber hygiene score</div>
+    <div class="card">📱 Analyze social media oversharing risks</div>
+    <p style="margin-top:15px">Click any tab above to begin your cyber safety check.</p>
+</section>
+
+<!-- FAKE WEBSITE DETECTOR -->
+<section id="fake">
+    <h2>🌐 Fake Website Detector</h2>
+    <input id="urlInput" placeholder="Enter website URL (e.g., https://paypaI.com)">
+    <button class="action" onclick="checkWebsite()">Analyze Website</button>
+    <div class="card" id="fakeResult" style="display:none;"></div>
+</section>
+
+<!-- CYBER HYGIENE -->
+<section id="hygiene">
+    <h2>💻 Cyber Hygiene Score</h2>
+    <label><input type="checkbox" id="pw"> Strong passwords</label><br>
+    <label><input type="checkbox" id="fa"> Two‑factor authentication</label><br>
+    <label><input type="checkbox" id="up"> Regular software updates</label><br>
+    <label><input type="checkbox" id="ph"> Phishing awareness</label><br>
+    <label><input type="checkbox" id="bk"> Data backups</label><br>
+    <button class="action" onclick="checkHygiene()">Check Score</button>
+    <div class="card" id="hygieneResult" style="display:none;"></div>
+</section>
+
+<!-- SOCIAL MEDIA -->
+<section id="social">
+    <h2>📱 Social Media Oversharing Risk Analyzer</h2>
+    <textarea id="postText" rows="4" placeholder="Paste tweet, caption, or post here..."></textarea>
+    <label>How often do you post personal info?</label>
+    <select id="frequency">
+        <option value="rarely">Rarely</option>
+        <option value="sometimes">Sometimes</option>
+        <option value="regularly">Regularly</option>
+    </select>
+    <button class="action" onclick="analyzePost()">Analyze Post</button>
+    <div class="card" id="socialResult" style="display:none;"></div>
+</section>
+
+<footer>
+    © 2026 Cyber Security Mini Project | Educational Use Only
+</footer>
+
+<script>
+// TAB SWITCHING
+document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+    };
+});
+
+// FAKE WEBSITE DETECTOR
+function checkWebsite() {
+    const urlInputEl = document.getElementById("urlInput");
+    const fakeResultEl = document.getElementById("fakeResult");
+    let url = urlInputEl.value.trim().toLowerCase();
+    if(!url){ alert("Enter a URL"); return; }
+
+    let score = 100;
+    let reasons = [];
+
+    // HTTPS check
+    if(!url.startsWith("https://")) { score -= 25; reasons.push("❌ No HTTPS"); } 
+    else { reasons.push("✅ HTTPS detected"); }
+
+    // Look-alike domains
+    const popularDomains = ["paypal", "google", "microsoft", "amazon", "facebook", "instagram"];
+    popularDomains.forEach(domain => {
+        if(url.includes(domain.replace(/o/g,"0")) || url.includes(domain.replace(/l/g,"1")) || url.includes(domain.replace(/i/g,"1"))) {
+            score -= 40;
+            reasons.push(`⚠ Look-alike domain mimicking "${domain}"`);
+        }
+    });
+
+    // Suspicious TLDs
+    if(/\.(xyz|top|tk|ml|ga)\b/i.test(url)) { score -= 20; reasons.push("⚠ Suspicious TLD"); }
+
+    // Long URL
+    if(url.length > 40) { score -= 10; reasons.push("⚠ Unusually long URL"); }
+
+    if(score < 0) score = 0;
+    let status = score > 70 ? "SAFE 🟢" : score > 40 ? "SUSPICIOUS 🟡" : "DANGEROUS 🔴";
+    let cls = score > 70 ? "safe" : score > 40 ? "warning" : "danger";
+
+    fakeResultEl.style.display = "block";
+    fakeResultEl.innerHTML = `
+        <b>Trust Score:</b> ${score}/100
+        <br><b>Status:</b> <span class="${cls}">${status}</span>
+        <meter min="0" max="100" value="${score}"></meter>
+        <br><b>Findings:</b> ${reasons.join(", ") || "No major issues"}
+    `;
+}
+
+// CYBER HYGIENE SCORE
+function checkHygiene() {
+    let score = 0;
+    if(document.getElementById("pw").checked) score+=20;
+    if(document.getElementById("fa").checked) score+=20;
+    if(document.getElementById("up").checked) score+=20;
+    if(document.getElementById("ph").checked) score+=20;
+    if(document.getElementById("bk").checked) score+=20;
+
+    let status = score > 80 ? "EXCELLENT 🟢" : score > 50 ? "MODERATE 🟡" : "POOR 🔴";
+    const hygieneResultEl = document.getElementById("hygieneResult");
+    hygieneResultEl.style.display = "block";
+    hygieneResultEl.innerHTML = `
+        <b>Cyber Hygiene Score:</b> ${score}/100
+        <meter min="0" max="100" value="${score}"></meter>
+        <br><b>Status:</b> ${status}
+    `;
+}
+
+// SOCIAL MEDIA ANALYSIS
+function analyzePost() {
+    const postTextEl = document.getElementById("postText");
+    const freqEl = document.getElementById("frequency");
+    const socialResultEl = document.getElementById("socialResult");
+
+    let text = postTextEl.value.toLowerCase();
+    if(!text){ alert("Paste a post to analyze"); return; }
+
+    let risk = 0;
+    let description = [];
+
+    // Keywords
+    if(/location|home|travelling|vacation/i.test(text)) { risk += 30; description.push("Sharing location info increases risk"); }
+    if(/birthday|dob|new card|otp|number/i.test(text)) { risk += 40; description.push("Sensitive personal info detected"); }
+    if(/dm me|contact me/i.test(text)) { risk += 20; description.push("Inviting direct contact increases exposure"); }
+
+    // Frequency multiplier
+    const freq = freqEl.value;
+    if(freq === "sometimes") risk *= 1.2;
+    else if(freq === "regularly") risk *= 1.5;
+
+    if(risk>100) risk=100;
+    let status = risk > 60 ? "HIGH RISK 🔴" : risk > 30 ? "MEDIUM RISK 🟡" : "LOW RISK 🟢";
+
+    socialResultEl.style.display = "block";
+    socialResultEl.innerHTML = `
+        <b>Oversharing Risk:</b> ${Math.round(risk)}/100
+        <meter min="0" max="100" value="${Math.round(risk)}"></meter>
+        <br><b>Status:</b> ${status}
+        <br><b>Analysis:</b> ${description.join("; ") || "No major risks detected."}
+    `;
+}
+</script>
+</body>
+</html>
